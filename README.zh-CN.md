@@ -201,7 +201,7 @@ RESULT: FAIL
 
 - `skills/cpp-coding-rules/SKILL.md` — 完整规范（§0–§9）及标准 §8 `rg -P` 检查命令。
 - `skills/cpp-coding-rules/references/audit-protocol.md` — 模块级全量审计与报告规范。
-- `skills/cpp-coding-rules/scripts/audit.sh` — 自动化 §8 + 扩展检查脚本（命中返回 `1`）。
+- `skills/cpp-coding-rules/scripts/audit.sh` — 自动化 §8 + 扩展检查脚本（优先 `rg`，自动降级到 GNU `grep -P` / Python 3；命中返回 `1`）。
 - `skills/cpp-coding-rules/scripts/audit_functions.py` — 扫描超过 100 / 150 行的函数体。
 - `tests/` — 两个审计脚本的单元测试。
 
@@ -230,9 +230,11 @@ cp -r "$PWD/cpp-coding-rules/skills/cpp-coding-rules" ~/.pi/agent/skills/cpp-cod
 
 ```bash
 cd skills/cpp-coding-rules
-scripts/audit.sh <dir|file>...               # 需 bash + ripgrep
+scripts/audit.sh <dir|file>...               # 优先 rg，无 rg 时自动降级 GNU grep -P / Python 3
 python3 scripts/audit_functions.py <dir>...  # 需 Python 3
 ```
+
+> **接入存量项目提示：** 如果现有仓库已约定使用前置声明、`.cpp` 内匿名命名空间或 `.clang-format` 规则，建议在项目根目录 `AGENTS.md` 中写明覆盖条款，Agent 会按 §0 优先遵循项目约定。
 
 ## 测试
 

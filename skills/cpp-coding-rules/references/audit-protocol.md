@@ -11,9 +11,7 @@ scripts/audit.sh -x 'gen/**' -n 40 myapp     # every extra exclude is echoed
 python3 scripts/audit_functions.py <dir>...  # heuristic >100 / >150 bodies
 ```
 
-`audit.sh` prints the scope block (targets, excludes, `FILES_SCANNED`, git rev + uncommitted count), each
-canonical command verbatim with its hit count, per-file counts, `EXTRA` checks that never merge into the
-canonical command, a `NOT VERIFIABLE MECHANICALLY` list, and `EXIT: 0|1`.
+`audit.sh` uses `rg` when available and falls back automatically to GNU `grep -P` or Python 3 (`AUDIT_ENGINE=rg|grep|python` to force one). It prints the scope block (`ENGINE`, targets, excludes, `FILES_SCANNED`, git rev + uncommitted count), each canonical command verbatim with its hit count, per-file counts, `EXTRA` checks that never merge into the canonical command, a `NOT VERIFIABLE MECHANICALLY` list, and `EXIT: 0|1`.
 
 Hard rules for the report:
 - **Scope first.** The first line of the report is the script's scope block. Every C++ directory of the

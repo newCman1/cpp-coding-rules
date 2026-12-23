@@ -1,5 +1,6 @@
 """Tests for skills/cpp-coding-rules/scripts/audit.sh."""
 
+import os
 import shutil
 import subprocess
 import tempfile
@@ -41,10 +42,14 @@ class Hidden
 """
 
 
-def run(args, cwd=None):
+def run(args, cwd=None, engine=None):
+    env = os.environ.copy()
+    if engine is not None:
+        env["AUDIT_ENGINE"] = engine
     return subprocess.run(
         ["bash", str(AUDIT)] + args,
         cwd=cwd,
+        env=env,
         capture_output=True,
         text=True,
     )
@@ -57,7 +62,14 @@ def hits(output, label):
     raise AssertionError("missing %s in output:\n%s" % (label, output))
 
 
-@unittest.skipUnless(shutil.which("rg"), "ripgrep (rg) is required")
+def has_search_engine():
+    if shutil.which("rg") or shutil.which("python3"):
+        return True
+    res = subprocess.run(["grep", "-P", "a", "/dev/null"], capture_output=True)
+    return res.returncode in (0, 1)
+
+
+@unittest.skipUnless(has_search_engine(), "ripgrep (rg), GNU grep -P, or python3 is required")
 class AuditScriptTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="audit-test-"))
@@ -144,6 +156,14 @@ class AuditScriptTest(unittest.TestCase):
         result = run([])
         self.assertEqual(result.returncode, 2)
         self.assertIn("usage:", result.stderr)
+
+    def test_python_fallback_engine_matches_violations(self):
+        self.write("bad.cpp", CHECK1_CPP)
+        result = run([str(self.tmp)], engine="python")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("ENGINE: python", result.stdout)
+        self.assertEqual(hits(result.stdout, "CHECK1_HITS"), 5)
+        self.assertEqual(hits(result.stdout, "CHECK2_HITS"), 0)
 
 
 if __name__ == "__main__":

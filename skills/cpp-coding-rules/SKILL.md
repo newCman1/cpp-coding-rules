@@ -10,7 +10,7 @@ Authoritative C++ rules for writing, refactoring, and reviewing `.h`/`.hpp`/`.cp
 
 ## 0. Precedence & Execution Scope
 
-- **Project overrides win**: If a repo/module `AGENTS.md` or `.clang-format` specifies a different rule, follow the module convention.
+- **Project overrides win**: If a repo/module `AGENTS.md` or `.clang-format` specifies a different rule, follow the module convention. When adopting this skill on an existing repository that uses forward declarations or anonymous namespaces in `.cpp`, record those overrides in the repo's `AGENTS.md` instead of fighting the existing style.
 - **Every rule below is a Hard Rule** unless an explicit narrow condition is written inline. Do not invent "judgment / more harm than good" excuses to skip a rule.
 - **Two operating modes — do not confuse them**:
   1. **Feature / Bugfix mode** (normal task): Enforce all rules on **every new line and every function/declaration your diff touches**. Keep unrelated pre-existing code untouched so the diff stays surgical.
@@ -187,6 +187,8 @@ rg -P -n '(^\s*(class|struct)\s+\w+\s*;)|(\bif\s*\((?:[^()]|\([^()]*\))+\)\s*(re
 # 2) On touched .cpp ONLY: namespace blocks, using X::Y, file-scope static functions, classes hidden in .cpp
 rg -P -n '(^\s*namespace(\s+\w+)?\s*\{)|(^\s*using\s+(?!namespace\b)\w+::)|(^static\s+(?!constexpr\b))|(^\s*class\s+\w+\b[^;]*$)' <TOUCHED_CPP...>
 ```
+
+*(If `rg` is not installed, run `scripts/audit.sh <files...>` — it falls back automatically to GNU `grep -P` or Python 3 — or substitute `grep -rnP` with the exact same patterns.)*
 
 Also verify on every touched file:
 - Function bodies stay **≤100 lines** (hard cap **150**, with a 1-line reason comment if exempt).

@@ -201,7 +201,7 @@ RESULT: FAIL
 
 - `skills/cpp-coding-rules/SKILL.md` — full specification (§0–§9) and canonical §8 `rg -P` audit commands.
 - `skills/cpp-coding-rules/references/audit-protocol.md` — module-wide audit & reporting workflow.
-- `skills/cpp-coding-rules/scripts/audit.sh` — automated §8 + extra checks across files/directories (exits `1` on hits).
+- `skills/cpp-coding-rules/scripts/audit.sh` — automated §8 + extra checks across files/directories (`rg` primary, automatic GNU `grep -P` / Python 3 fallback; exits `1` on hits).
 - `skills/cpp-coding-rules/scripts/audit_functions.py` — flags function bodies exceeding 100 / 150 lines.
 - `tests/` — unit tests for both scripts.
 
@@ -230,9 +230,11 @@ Run the standalone audit scripts directly:
 
 ```bash
 cd skills/cpp-coding-rules
-scripts/audit.sh <dir|file>...               # requires bash + ripgrep
+scripts/audit.sh <dir|file>...               # uses rg, or falls back to GNU grep -P / Python 3
 python3 scripts/audit_functions.py <dir>...  # requires Python 3
 ```
+
+> **Existing codebases:** If a repo already uses forward declarations, anonymous namespaces in `.cpp`, or `.clang-format` conventions, declare those overrides in the project's root `AGENTS.md` so the agent respects them (§0).
 
 ## Tests
 

@@ -1,0 +1,20 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ripgrep
+        run: sudo apt-get update && sudo apt-get install -y ripgrep
+      - name: Run unit tests (ripgrep)
+        run: AUDIT_ENGINE=rg python3 -m unittest discover -s tests -v
+      - name: Run unit tests (GNU grep -P fallback)
+        run: AUDIT_ENGINE=grep python3 -m unittest discover -s tests -v
+      - name: Run unit tests (Python fallback)
+        run: AUDIT_ENGINE=python python3 -m unittest discover -s tests -v
