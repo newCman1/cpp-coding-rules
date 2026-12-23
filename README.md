@@ -1,5 +1,7 @@
 # cpp-coding-rules
 
+**English** | [简体中文](README.zh-CN.md)
+
 An [Agent Skill](https://agentskills.io/specification) that stops AI coding agents from writing **"compiles-but-drifts" C++** — enforcing strict coding rules before edits and a mechanical check before claiming a task is done.
 
 ## Why This Exists: Agent Coding Problems Solved
